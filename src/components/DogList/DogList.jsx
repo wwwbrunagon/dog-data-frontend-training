@@ -1,22 +1,42 @@
-import React, { useState, useEffect } from "react";
-import DogCard from "../DogCard/DogCard";
-import SearchBar from "../SearchBar/SearchBar";
-import styles from "./DogList.module.css";
-import { fetchDogBreeds } from "../../service/dogService.js";
+import React, { useState, useEffect } from 'react';
+import DogCard from '../DogCard/DogCard';
+import SearchBar from '../SearchBar/SearchBar';
+import styles from './DogList.module.css';
+import { fetchDogBreeds } from '../../service/dogService.js';
 
 const DogList = () => {
-  return (
-    <div className={styles.wrapper}>
-      {/* Search Bar */}
-      <div className={styles.container}>
-        {/* Dogs Cards */}
+	const [dogs, setDogs] = useState([]);
 
-        {/* Dogs noResults */}
+	useEffect(() => {
+		const getDogsBreeds = async () => {
+			try {
+				const dogBreeds = await fetchDogBreeds();
+				setDogs(dogBreeds);
+			} catch (error) {
+				console.error('Failed to fetch dog breeds:', error);
+			}
+		};
 
-        {/* Dogs loading */}
-      </div>
-    </div>
-  );
+		getDogsBreeds();
+	}, []);
+
+	return (
+		<div className={styles.wrapper}>
+			<SearchBar />
+			<div className={styles.container}>
+				<DogCard
+					key={dog.id}
+					breed={dog.attributes.name}
+					description={dog.attributes.description}
+					image={dog.attributes.image}
+				/>
+
+				{/* Dogs noResults */}
+
+				{/* Dogs loading */}
+			</div>
+		</div>
+	);
 };
 
 export default DogList;
