@@ -5,35 +5,53 @@ import styles from './DogList.module.css';
 import { fetchDogBreeds } from '../../service/dogService.js';
 
 const DogList = () => {
+	const [searchTerm, setSearchTerm] = useState('');
 	const [dogs, setDogs] = useState([]);
+	const [loading, setLoading] = useState(false);
+
+	const filteredDogs = dogs.filter((dog) => {
+		dog.attributes.name
+			.toLowerCase()
+			.includes(searchTerm.toLocaleLowerCase().trim());
+	});
 
 	useEffect(() => {
-		const getDogsBreeds = async () => {
+		const getDogBreeds = async () => {
 			try {
+				setLoading(true);
 				const dogBreeds = await fetchDogBreeds();
 				setDogs(dogBreeds);
 			} catch (error) {
 				console.error('Failed to fetch dog breeds:', error);
 			}
+			setLoading(false);
 		};
 
-		getDogsBreeds();
+		getDogBreeds();
 	}, []);
 
 	return (
 		<div className={styles.wrapper}>
-			<SearchBar />
+			<SearchBar searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
+
 			<div className={styles.container}>
-				<DogCard
-					key={dog.id}
-					breed={dog.attributes.name}
-					description={dog.attributes.description}
-					image={dog.attributes.image}
-				/>
+				{filteredDogs.length > 0 &&
+					filteredDogs.map((dog, index) => (
+						<DogCard
+							key={index}
+							breed={dog.attributes.name}
+							description={dog.attributes.description}
+							image={dog.attributes.image}
+						/>
+					))}
+					
+				{!loading && !filteredDogs.length && (
+					<p className={styles.noResults}>
+						No results found. Try another breed!
+					</p>
+				)}
 
-				{/* Dogs noResults */}
-
-				{/* Dogs loading */}
+				{loading && <p className={styles.noResults}>Loading...</p>}
 			</div>
 		</div>
 	);
