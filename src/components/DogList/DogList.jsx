@@ -9,11 +9,9 @@ const DogList = () => {
 	const [dogs, setDogs] = useState([]);
 	const [loading, setLoading] = useState(false);
 
-	const filteredDogs = dogs.filter((dog) => {
-		dog.attributes.name
-			.toLowerCase()
-			.includes(searchTerm.toLocaleLowerCase().trim());
-	});
+	const filteredDogs = dogs.filter((dog) =>
+		dog.attributes.name.toLowerCase().includes(searchTerm.toLowerCase().trim()),
+	);
 
 	useEffect(() => {
 		const getDogBreeds = async () => {
@@ -33,7 +31,6 @@ const DogList = () => {
 	return (
 		<div className={styles.wrapper}>
 			<SearchBar searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
-
 			<div className={styles.container}>
 				{filteredDogs.length > 0 &&
 					filteredDogs.map((dog, index) => (
@@ -44,7 +41,7 @@ const DogList = () => {
 							image={dog.attributes.image}
 						/>
 					))}
-					
+
 				{!loading && !filteredDogs.length && (
 					<p className={styles.noResults}>
 						No results found. Try another breed!
